@@ -6,15 +6,19 @@
  * Author:            Big Voodoo Interactive
  * Author URI:        https://www,bigvoodoo.com
  * Description:       Enhanced WordPress navigation menu with related links, columns, shortcodes, and block editor support.
- * Version:           5.0.0
+ * Version:           5.0.1
  * Requires at least: 6.9
- * Tested up to:      7.1
+ * Tested up to:      7.2
  * Requires PHP:      8.2
- * License:           GPLv3
+ * License:           GPL-3.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
+ * Text Domain:       bvimegamenu
+ * Domain Path:       /languages
  * GitHub Update URI: https://github.com/bigvoodoo/bvi-mega-menu
  * Primary Branch:    master
- * Text Domain:       bvi-mega-menu
+ * Release Asset:     true
+ *
+ * @package bvimegamenu/src
  */
 
 if (!defined('ABSPATH')) {
@@ -35,7 +39,7 @@ if (!defined('BVI_PLUGIN_MEGAMENU_PHP_VERSION')) {
 }
 
 if (!defined('BVI_PLUGIN_MEGAMENU_WP_VERSION')) {
-    define('BVI_PLUGIN_MEGAMENU_WP_VERSION', '6.8');
+    define('BVI_PLUGIN_MEGAMENU_WP_VERSION', '6.9');
 }
 
 $current_php_version = PHP_VERSION;
@@ -95,7 +99,7 @@ if (!defined('BVI_PLUGIN_MEGAMENU_BASENAME')) {
 }
 
 if (!defined('BVI_PLUGIN_MEGAMENU_VERSION')) {
-    define('BVI_PLUGIN_MEGAMENU_VERSION', wp_get_theme()->get('Version') ?? '');
+    define('BVI_PLUGIN_MEGAMENU_VERSION', get_plugin_data(__FILE__, false, false)['Version'] ?? '');
 }
 
 if (!defined('BVI_PLUGIN_MEGAMENU_DB_VERSION')) {

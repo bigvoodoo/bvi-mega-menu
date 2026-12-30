@@ -14,6 +14,18 @@ use Bvi\Plugin\MegaMenu\Service\Shortcode\MegaMenuShortcode;
  */
 class Ajax
 {
+    /** @var array<int, string> Shortcode attributes a request may set through the query string. */
+    private const QUERY_ATTRIBUTES = [
+        'mobile_mode',
+        'mobile_breakpoint',
+        'dropdown_trigger',
+        'close_delay',
+        'dropdown_span_parent',
+        'dropdown_panel_alignment',
+        'mobile_dropdown_alignment',
+        'mobile_levels',
+    ];
+
     public function __construct()
     {
         add_filter('rewrite_rules_array', [$this, 'add_rewrite_rules']);
@@ -64,11 +76,23 @@ class Ajax
 
         $shortcode = new MegaMenuShortcode();
 
-        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-        $atts = array_merge($_GET, [
-            'theme_location' => $query['theme_location'],
-            'ajax' => $query['parent'],
-        ]);
+        // the first url segment is a theme location, or a menu slug when no location matches it
+        $menu_source = sanitize_text_field(rawurldecode((string) ($query['theme_location'] ?? '')));
+        $source_key = array_key_exists($menu_source, get_nav_menu_locations()) ? 'theme_location' : 'menu';
+
+        // only display options may come from the query string; the markup attributes
+        // (before, after, link_before, link_after) are output unescaped and stay shortcode-only
+        $atts = [];
+        foreach (self::QUERY_ATTRIBUTES as $attribute) {
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- public, read-only request
+            if (isset($_GET[$attribute]) && is_scalar($_GET[$attribute])) {
+                // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- public, read-only request
+                $atts[$attribute] = sanitize_text_field(wp_unslash((string) $_GET[$attribute]));
+            }
+        }
+
+        $atts[$source_key] = $menu_source;
+        $atts['ajax'] = absint($query['parent'] ?? 0);
 
         // render() returns the plugin's own menu markup, escaped as it is built.
         // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- trusted plugin-generated markup

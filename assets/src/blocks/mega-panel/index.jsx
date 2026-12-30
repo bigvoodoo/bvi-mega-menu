@@ -51,7 +51,6 @@ const ALLOWED_BLOCKS = [
   'core/separator',
   'core/spacer',
   'core/navigation-link',
-  'bvi/responsive-content',
 ];
 
 const TEMPLATE = [

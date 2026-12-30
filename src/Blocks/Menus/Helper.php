@@ -108,6 +108,100 @@ class Helper
     }
 
     /**
+     * Resolves a classic menu from an explicit menu reference or a theme location.
+     *
+     * @since 5.0.1
+     *
+     * @param string $menu           Classic menu slug, name, or numeric ID.
+     * @param string $theme_location Registered theme location to fall back to.
+     * @return \WP_Term|null The menu term, or null when neither resolves to a menu.
+     */
+    public static function resolve_classic_menu(string $menu = '', string $theme_location = ''): ?\WP_Term
+    {
+        if ($menu !== '') {
+            $menu_object = wp_get_nav_menu_object($menu);
+
+            return $menu_object instanceof \WP_Term ? $menu_object : null;
+        }
+
+        if ($theme_location === '') {
+            return null;
+        }
+
+        // a location only resolves when a menu has been assigned to it
+        $locations = get_nav_menu_locations();
+        $menu_object = empty($locations[$theme_location])
+            ? false
+            : wp_get_nav_menu_object((int) $locations[$theme_location]);
+
+        return $menu_object instanceof \WP_Term ? $menu_object : null;
+    }
+
+    /**
+     * Adapts classic nav menu items to the shape the mega menu Walker reads.
+     *
+     * @since 5.0.1
+     *
+     * @param array $menu_items Items from wp_get_nav_menu_items().
+     * @return array The same items with parent_id, post_id, post_title, and url set.
+     */
+    public static function prepare_classic_menu_items(array $menu_items): array
+    {
+        foreach ($menu_items as $menu_item) {
+            $menu_item->parent_id = (int) ($menu_item->menu_item_parent ?? 0);
+
+            // wp_setup_nav_menu_item() resolves the label into ->title (the linked
+            // post's title when no custom label is set); the walker reads ->post_title
+            $menu_item->post_title = $menu_item->title ?? ($menu_item->post_title ?? '');
+
+            $is_post_object =
+                isset($menu_item->object_id) && in_array($menu_item->object ?? '', ['page', 'post'], true);
+            $menu_item->post_id = $is_post_object ? (int) $menu_item->object_id : 0;
+
+            if (!isset($menu_item->url) && !$menu_item->post_id) {
+                $menu_item->url = '';
+            }
+        }
+
+        return $menu_items;
+    }
+
+    /**
+     * Reduces a flat item list to the descendants of one item, re-rooted at the top level.
+     *
+     * @since 5.0.1
+     *
+     * @param array $menu_items Prepared menu items (each with ID and parent_id).
+     * @param int   $parent_id  ID of the item whose descendants are kept.
+     * @return array Descendant items; direct children are returned with parent_id 0.
+     */
+    public static function get_descendant_items(array $menu_items, int $parent_id): array
+    {
+        $kept_ids = [$parent_id => true];
+        $descendants = [];
+
+        // menu items arrive in menu order, so a parent is always seen before its children
+        foreach ($menu_items as $menu_item) {
+            $item_parent = (int) ($menu_item->parent_id ?? 0);
+
+            if (!isset($kept_ids[$item_parent])) {
+                continue;
+            }
+
+            $kept_ids[(int) $menu_item->ID] = true;
+
+            $descendant = clone $menu_item;
+            if ($item_parent === $parent_id) {
+                $descendant->parent_id = 0;
+            }
+
+            $descendants[] = $descendant;
+        }
+
+        return $descendants;
+    }
+
+    /**
      * Retrieves a menu object by its slug.
      *
      * @since 5.0.0

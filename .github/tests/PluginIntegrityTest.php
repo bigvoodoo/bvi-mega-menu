@@ -119,7 +119,6 @@ class PluginIntegrityTest extends TestCase
             'Bvi\\Plugin\\MegaMenu\\Blocks\\MegaPanel',
             'Bvi\\Plugin\\MegaMenu\\Blocks\\MenuItem',
             'Bvi\\Plugin\\MegaMenu\\Blocks\\RelatedLinks',
-            'Bvi\\Plugin\\MegaMenu\\Blocks\\ResponsiveContent',
             'Bvi\\Plugin\\MegaMenu\\Blocks\\Menus\\Editor',
             'Bvi\\Plugin\\MegaMenu\\Blocks\\Menus\\Helper',
             'Bvi\\Plugin\\MegaMenu\\Blocks\\Menus\\Renderer',

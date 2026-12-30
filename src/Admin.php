@@ -195,7 +195,7 @@ class Admin
             'title' => __('BVI Related Links Overrides', 'bvi-mega-menu'),
             'screen' => ['post', 'page'],
             'context' => 'side',
-            'priority' => 10,
+            'priority' => 'default',
             'fields' => $related_links_metabox_fields,
             'options' => [],
             'class_name' => self::class,

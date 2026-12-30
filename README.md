@@ -17,11 +17,10 @@ Enhanced WordPress navigation menu plugin with mega menu dropdowns, related link
 
 ### Block Editor (Gutenberg / FSE) Blocks
 
-The plugin registers four blocks:
+The plugin registers these blocks:
 
 - **Mega Menu** (`bvi/mega-menu`) — Full mega-menu block with hover/click triggers, mobile modes (dropdown, popup), configurable breakpoint, panel alignment, hamburger icon styles, slide animations, and rich colour controls per section.
 - **Related Links** (`bvi/related-links`) — Contextual link list sourced from a classic menu or navigation block. Auto-marks the current page. Falls back to the configured default menu.
-- **Responsive Content** (`bvi/responsive-content`) — Visibility wrapper with per-breakpoint show/hide toggles (mobile, tablet, desktop).
 - **Menu Item** (`bvi/menu-item`) — Individual menu item for building menus directly inside the block editor, supporting nested sub-items and Mega Panel dropdowns.
 
 #### Mega Menu Block Settings
@@ -89,7 +88,8 @@ Add the **Mega Menu** or **Related Links** block in the block editor. For FSE th
 
 | Attribute | Description |
 |---|---|
-| `menu` | Classic menu slug or numeric ID. **Required.** |
+| `menu` | Classic menu slug or numeric ID. Required unless `theme_location` is set. |
+| `theme_location` | Registered theme location. The menu assigned to it is shown when `menu` is not set. |
 | `mobile_toggle` | Label text for the mobile toggle button (e.g. `"Menu"`). |
 | `aria_button` | Set to `"true"` to add accessible toggle buttons to top-level items. |
 | `before` / `after` | HTML before/after each link's `<a>` tag. |
@@ -158,7 +158,7 @@ composer lint
 composer test
 ```
 
-Tests run across PHP 8.2–8.4 in CI.
+Tests run across PHP 8.2–8.5 in CI.
 
 ### Formatting
 
@@ -208,8 +208,7 @@ bvi-mega-menu/
 │   ├── Blocks/
 │   │   ├── AbstractBlock.php   # Base block class
 │   │   ├── MegaMenu.php        # Mega Menu block
-│   │   ├── RelatedLinks.php    # Related Links block
-│   │   └── ResponsiveContent.php
+│   │   └── RelatedLinks.php    # Related Links block
 │   ├── Interfaces/
 │   │   ├── Block.php           # Block interface (get_name, get_path, register)
 │   │   └── Feature.php         # Feature interface
@@ -269,8 +268,6 @@ Enable the default CSS in Settings > BVI Mega Menu, or target the following CSS 
 | `.bvi-mega-panel` | Dropdown panel container |
 | `.bvi-related-links` | Related Links block wrapper |
 | `.bvi-related-links .is-current` | Current-page link in a Related Links list |
-| `.bvi-responsive-content` | Responsive Content block wrapper |
-| `.bvi-hide-mobile` / `.bvi-hide-tablet` / `.bvi-hide-desktop` | Visibility classes |
 
 ### State Classes
 
@@ -367,10 +364,15 @@ add_filter( 'bvi_mega_menu_block_links', function( $links, $block ) {
 
 ## Changelog
 
+### 5.0.1
+
+- Tests against WordPress 7.1.3 and PHP 8.5
+- Asset version now comes from the plugin header instead of the active theme, so plugin updates bust the CSS/JS cache
+
 ### 5.0.0
 
 - Complete plugin rewrite with modern PHP architecture (PSR-4, namespaces, traits)
-- Added Gutenberg block editor support with four custom blocks: Mega Menu, Related Links, Responsive Content, Menu Item
+- Added Gutenberg block editor support with four custom blocks: Mega Menu, Menu Item, Mega Panel, Related Links
 - Block auto-discovery via `Utils\Discovery` and `Interfaces\Block`
 - Admin feature auto-discovery via `Interfaces\Feature`
 - Replaced wp-scripts block build with Gulp + esbuild pipeline

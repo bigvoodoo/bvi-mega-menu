@@ -42,7 +42,7 @@ class MetaBox
             'title' => $config['title'] ?? BVI_PLUGIN_MEGAMENU_NAME . ' Custom Meta Box',
             'screen' => $config['screen'] ?? [],
             'context' => $config['context'] ?? 'side',
-            'priority' => $config['priority'] ?? 10,
+            'priority' => $config['priority'] ?? 'default',
             'fields' => $config['fields'] ?? [],
             'options' => $config['options'] ?? [],
             'class_name' => $config['class_name'],
