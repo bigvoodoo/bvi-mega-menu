@@ -2,7 +2,9 @@
 
 namespace Bvi\Plugin\MegaMenu\Service\Shortcode;
 
+use Bvi\Plugin\MegaMenu\Blocks\Menus\Helper;
 use Bvi\Plugin\MegaMenu\Blocks\Menus\Renderer;
+use Bvi\Plugin\MegaMenu\Blocks\Menus\Walker;
 
 /**
  * [mega_menu] shortcode for classic theme support.
@@ -12,7 +14,9 @@ use Bvi\Plugin\MegaMenu\Blocks\Menus\Renderer;
  * `menuSlug` attribute.
  *
  * Accepted attributes:
- *   menu                       — classic menu slug or numeric id (required).
+ *   menu                       — classic menu slug or numeric id.
+ *   theme_location             — registered theme location; its assigned menu is used when `menu` is empty.
+ *   ajax                       — parent menu item id; renders only that item's dropdown panel.
  *   mobile_mode                — 'none', 'dropdown', or 'popup'.
  *   mobile_breakpoint          — px width below which the mobile menu engages.
  *   dropdown_trigger           — 'hover' or 'click'.
@@ -41,6 +45,8 @@ class MegaMenuShortcode
         $args = (object) shortcode_atts(
             [
                 'menu' => '',
+                'theme_location' => '',
+                'ajax' => 0,
                 'before' => '',
                 'after' => '',
                 'link_before' => '',
@@ -59,13 +65,17 @@ class MegaMenuShortcode
         );
 
         $menu_slug = (string) $args->menu;
-        if ($menu_slug === '') {
-            return '<!-- [mega_menu] needs a menu="slug" attribute. -->';
+        $theme_location = (string) $args->theme_location;
+
+        // nothing to show without a menu or a theme location to read one from
+        if ($menu_slug === '' && $theme_location === '') {
+            return '';
         }
 
-        $menu_object = wp_get_nav_menu_object($menu_slug);
-        if (empty($menu_object) || is_wp_error($menu_object)) {
-            return '<!-- [mega_menu] could not find menu "' . esc_html($menu_slug) . '". -->';
+        $menu_object = Helper::resolve_classic_menu($menu_slug, $theme_location);
+        if ($menu_object === null) {
+            // an unassigned theme location is a normal state; a named menu that is missing is a mistake
+            return $menu_slug === '' ? '' : '<!-- [mega_menu] could not find menu "' . esc_html($menu_slug) . '". -->';
         }
 
         $menu_items = wp_get_nav_menu_items($menu_object->term_id);
@@ -73,18 +83,16 @@ class MegaMenuShortcode
             return '';
         }
 
-        // Adapt classic menu items to the Walker's expected shape.
-        foreach ($menu_items as $menu_item) {
-            $menu_item->parent_id = (int) ($menu_item->menu_item_parent ?? 0);
-            $menu_item->post_id = in_array($menu_item->object ?? '', ['page', 'post'], true)
-                ? (int) ($menu_item->object_id ?? 0)
-                : 0;
-            if (!isset($menu_item->url) && !$menu_item->post_id) {
-                $menu_item->url = '';
-            }
+        // adapt classic menu items to the walker's expected shape
+        $menu_items = Helper::prepare_classic_menu_items($menu_items);
+
+        // an ajax request asks for the dropdown panel of a single parent item
+        $ajax_parent_id = absint($args->ajax);
+        if ($ajax_parent_id > 0) {
+            return self::render_panel(Helper::get_descendant_items($menu_items, $ajax_parent_id), $args);
         }
 
-        $id_name = 'mega-menu-' . sanitize_key($menu_slug) . '-' . wp_rand(1, 10000);
+        $id_name = 'mega-menu-' . sanitize_key($menu_object->slug) . '-' . wp_rand(1, 10000);
 
         // Plugin settings drive the instant-dropdown behaviour.
         $options = defined('BVI_PLUGIN_MEGAMENU_NAMESPACE')
@@ -120,5 +128,27 @@ class MegaMenuShortcode
         }
 
         return $html;
+    }
+
+    /**
+     * Render a set of items as a standalone dropdown panel.
+     *
+     * @since 5.0.1
+     *
+     * @param array  $menu_items Prepared menu items, re-rooted at the top level.
+     * @param object $args       Walker display options.
+     * @return string The panel markup, or an empty string when there are no items.
+     */
+    private static function render_panel(array $menu_items, object $args): string
+    {
+        if (empty($menu_items)) {
+            return '';
+        }
+
+        $walker = new Walker();
+        $items_html = $walker->walk($menu_items, 0, $args);
+
+        // same wrapper Walker::start_lvl() and Walker::end_lvl() emit around nested items
+        return '<div class="bvi-mega-panel"><ul class="bvi-mega-menu-sub-list">' . $items_html . '</ul></div>';
     }
 }

@@ -2,7 +2,7 @@
 Contributors: geekmenina
 Tags: menu, mega menu, navigation, block editor, fse
 Requires at least: 6.9
-Tested up to: 7.1.3
+Tested up to: 7.2
 Requires PHP: 8.2
 Stable tag: trunk
 License: GPLv3
@@ -19,7 +19,6 @@ BVI Mega Menu enhances the WordPress navigation system with two rendering paths:
 * **Mega Menu** (`bvi/mega-menu`) — Full mega-menu with hover/click triggers, dropdown panel alignment, mobile modes (dropdown, popup), configurable breakpoint, hamburger icon styles, slide animations, and grouped colour controls per section.
 * **Menu Item** (`bvi/menu-item`) — Individual menu item for composing menus inside the block editor, supporting nested sub-items and Mega Panel dropdowns.
 * **Related Links** (`bvi/related-links`) — Contextual link list sourced from a classic menu or navigation block. Auto-marks the current page.
-* **Responsive Content** (`bvi/responsive-content`) — Visibility wrapper with per-breakpoint show/hide toggles (mobile, tablet, desktop).
 
 = Admin Menu Interface Enhancements =
 
@@ -40,7 +39,7 @@ Under BVI Mega Menu > Settings:
 
 = Requirements =
 
-* WordPress 6.8+
+* WordPress 6.9+
 * PHP 8.2+
 
 == Installation ==
@@ -63,7 +62,8 @@ Renders a mega menu for a classic WordPress menu.
 
 Options:
 
-* `menu`: Classic menu slug or numeric ID. **Required.**
+* `menu`: Classic menu slug or numeric ID. Required unless `theme_location` is set.
+* `theme_location`: Registered theme location. The menu assigned to it is shown when `menu` is not set.
 * `mobile_toggle`: Label for the mobile toggle button (e.g. `"Menu"`).
 * `aria_button`: Set to `"true"` to add accessible toggle buttons to top-level items.
 * `before` / `after`: HTML before/after each link's `<a>` tag.
@@ -120,7 +120,6 @@ Key classes for the block menu:
 * `.bvi-mega-menu.is-mobile` — Mobile breakpoint is active
 * `.bvi-mega-menu.is-instant-dropdown` — Instant dropdown mode is on
 * `.bvi-related-links` — Related Links block wrapper
-* `.bvi-hide-mobile` / `.bvi-hide-tablet` / `.bvi-hide-desktop` — Responsive Content visibility classes
 
 All colours are stored as CSS custom properties on `.bvi-mega-menu` (e.g. `--bvi-mm-dropdown-bg`, `--bvi-mm-hamburger-bg-open`) and can be overridden in a child theme stylesheet.
 
@@ -128,14 +127,19 @@ All colours are stored as CSS custom properties on `.bvi-mega-menu` (e.g. `--bvi
 
 = 5.0.1 =
 
-* Tests against WordPress 7.1.3 and PHP 8.5
+* Tests against WordPress 7.2 and PHP 8.5
 * Asset version now comes from the plugin header instead of the active theme, so plugin updates bust the CSS/JS cache
+* Minor bug fixes related to error messaging
+* Restores `theme_location` support on the `[mega_menu]` shortcode and the `/ajax_mega_menu/` dropdown endpoint
+* Fixes empty link text for page and post items in the `[mega_menu]` shortcode
+* Fixes the Related Links overrides metabox not showing on the edit screen, and its links not showing on the front end
+* Fixes the menu table not being created when the plugin is activated
 
 = 5.0.0 =
 
 * Tests against WordPress 7.0
 * Full plugin rewrite with modern PHP architecture (PSR-4, namespaces, traits)
-* Added block editor support with four custom blocks: Mega Menu, Menu Item, Related Links, Responsive Content
+* Added block editor support with four custom blocks: Mega Menu, Menu Item, Mega Panel, Related Links
 * Block and admin feature auto-discovery via `Utils\Discovery`
 * Replaced wp-scripts build with Gulp + esbuild pipeline
 * Block frontend JS moved to vanilla JS `view.jsx` (no jQuery dependency for blocks)

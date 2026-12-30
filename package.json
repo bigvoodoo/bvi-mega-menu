@@ -48,7 +48,6 @@
     "gulp-declare": "^0.3.0",
     "gulp-esbuild": "^0.14.1",
     "gulp-handlebars": "^5.0.2",
-    "gulp-if": "^3.0.0",
     "gulp-json-to-css-variables": "^1.0.2",
     "gulp-path": "^4.0.0",
     "gulp-postcss": "^10.0.0",
@@ -56,7 +55,6 @@
     "gulp-sourcemaps": "^2.6.5",
     "gulp-terser": "^2.1.0",
     "gulp-wrap": "^0.15.0",
-    "html-webpack-plugin": "^5.6.3",
     "merge-stream": "^2.0.0",
     "mini-css-extract-plugin": "^2.9.2",
     "postcss": "^8.4.47",
@@ -90,8 +88,14 @@
     "@opentelemetry/core": "^2.8.0",
     "js-yaml": "^4.1.2",
     "http-proxy-middleware": "^4.1.1",
-    "minimatch": "^10.2.5",
-    "puppeteer-core": "^25.9.0"
+    "minimatch": "^11.0.8",
+    "puppeteer-core": "^25.9.0",
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.2",
+    "decode-uri-component": "^0.5.1",
+    "parse5": "^8.1.1",
+    "websocket-driver": "^0.8.3",
+    "lighthouse": "^13.9.1"
   },
   "allowScripts": {
     "@parcel/watcher@2.6.0": true,

@@ -52,8 +52,9 @@ class Main
      */
     public function init()
     {
-        // registers database schema (activation/uninstall hooks)
-        add_action('init', [$this, 'register_database_schema'], 1);
+        // registers database schema (activation/uninstall hooks); this cannot wait for the init
+        // action, which has already fired by the time WordPress loads a plugin to activate it
+        $this->register_database_schema();
 
         $is_block_theme = false;
 
